@@ -1,509 +1,493 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
-<html>
+<!DOCTYPE html>
+<html lang="es">
 <head>
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <meta http-equiv="Content-Style-Type" content="text/css">
-  <title></title>
-  <meta name="Generator" content="Cocoa HTML Writer">
-  <meta name="CocoaVersion" content="2685.3">
-  <style type="text/css">
-    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
-    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PastilleroRx — Gestión de Medicación</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#f5f0e8; --bg2:#ece7dc; --card:#faf8f4;
+    --ink:#1a1510; --ink2:#5a5040; --accent:#c0392b;
+    --green:#2d6a4f; --gold:#b8860b; --border:#d4c9b0;
+    --shadow:rgba(26,21,16,0.08);
+    --morning:#f9a825; --noon:#ef6c00; --evening:#1565c0; --night:#283593;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}
+
+  header{background:var(--ink);color:var(--bg);padding:1.2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3);}
+  .logo{font-family:'DM Serif Display',serif;font-size:1.6rem;letter-spacing:-.5px;display:flex;align-items:center;gap:.5rem;}
+  .logo span{color:var(--accent);}
+  .logo small{font-family:'DM Sans',sans-serif;font-size:.65rem;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:#aaa;margin-left:.3rem;}
+
+  .btn{padding:.55rem 1.2rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .18s;border:none;letter-spacing:.3px;}
+  .btn-ghost{background:transparent;color:#ccc;border:1px solid #444;}
+  .btn-ghost:hover{background:#333;color:#fff;}
+  .btn-primary{background:var(--accent);color:white;}
+  .btn-primary:hover{background:#a93226;transform:translateY(-1px);box-shadow:0 4px 12px rgba(192,57,43,.3);}
+  .btn-success{background:var(--green);color:white;}
+  .btn-success:hover{background:#1e4d38;}
+  .btn-lg{padding:.75rem 2rem;font-size:.95rem;border-radius:8px;}
+
+  .container{max-width:1060px;margin:0 auto;padding:2rem 1.5rem 4rem;}
+
+  .status-bar{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1.3rem;margin-bottom:1.5rem;flex-wrap:wrap;}
+  .status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .status-dot.green{background:#27ae60;box-shadow:0 0 0 3px rgba(39,174,96,.2);}
+  .status-dot.yellow{background:#f39c12;box-shadow:0 0 0 3px rgba(243,156,18,.2);}
+  .status-dot.red{background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.2);}
+  .status-bar .msg{font-size:.82rem;color:var(--ink2);flex:1;}
+  .status-bar .msg strong{color:var(--ink);}
+
+  .patient-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.8rem 2rem;margin-bottom:2rem;box-shadow:0 2px 16px var(--shadow);}
+  .patient-card h2{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border);padding-bottom:.8rem;}
+  .patient-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+  @media(max-width:700px){.patient-grid{grid-template-columns:1fr;}}
+  .field-group{display:flex;flex-direction:column;gap:.3rem;}
+  .field-group label{font-size:.72rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--ink2);}
+  .field-group input,.field-group select{background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:.6rem .8rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);transition:border-color .15s;outline:none;}
+  .field-group input:focus,.field-group select:focus{border-color:var(--accent);}
+  .field-group.full{grid-column:1/-1;}
+  .toggle-link{font-size:.78rem;color:var(--accent);cursor:pointer;text-decoration:underline;margin-top:.5rem;display:inline-block;}
+
+  .meds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.8rem;}
+  .meds-header h2{font-family:'DM Serif Display',serif;font-size:1.3rem;}
+  .toma-legend{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;}
+  .toma-badge{display:flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:500;color:var(--ink2);}
+  .toma-dot{width:10px;height:10px;border-radius:50%;}
+
+  .med-row{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;overflow:hidden;box-shadow:0 2px 8px var(--shadow);transition:box-shadow .2s;}
+  .med-row:hover{box-shadow:0 4px 20px var(--shadow);}
+  .med-row.psum-alert{border-left:4px solid var(--accent);}
+
+  .med-top{display:grid;grid-template-columns:42px 170px 1fr 68px 68px 68px 68px 36px;align-items:stretch;min-height:74px;}
+
+  .med-idx{background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:600;color:var(--ink2);border-right:1px solid var(--border);}
+
+  .cn-col{padding:.7rem .8rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:.3rem;justify-content:center;}
+  .cn-col label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);}
+  .cn-row{display:flex;align-items:center;gap:.3rem;}
+  .cn-row input{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:.45rem .6rem;font-size:.88rem;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;transition:border-color .15s;}
+  .cn-row input:focus{border-color:var(--accent);}
+  .cn-btn{background:var(--ink);color:white;border:none;border-radius:5px;padding:.35rem .5rem;font-size:.8rem;cursor:pointer;transition:background .15s;white-space:nowrap;}
+  .cn-btn:hover{background:var(--accent);}
+  .cn-btn:disabled{background:#999;cursor:not-allowed;}
+
+  .med-info-col{padding:.7rem 1rem;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-width:0;overflow:hidden;}
+  .med-name-display{font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .med-name-input{width:100%;border:1.5px dashed var(--border);border-radius:5px;padding:.3rem .5rem;font-size:.88rem;font-family:'DM Sans',sans-serif;font-weight:600;background:transparent;color:var(--ink);outline:none;}
+  .med-name-input:focus{border-color:var(--accent);border-style:solid;}
+  .med-meta-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.1rem;}
+  .tag{background:var(--bg2);border-radius:4px;padding:.1rem .4rem;font-size:.65rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}
+  .tag.alert{background:#fde8e6;color:var(--accent);}
+  .tag.ok{background:#e8f5e9;color:var(--green);}
+  .tag.manual{background:#fff3cd;color:var(--gold);}
+  .meta-input{border:1.5px dashed var(--border);border-radius:4px;padding:.15rem .4rem;font-size:.72rem;font-family:'DM Sans',sans-serif;background:transparent;color:var(--ink2);outline:none;width:100px;}
+  .meta-input:focus{border-color:var(--accent);border-style:solid;}
+
+  .toma-cell{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem;gap:.2rem;}
+  .toma-icon{font-size:1.1rem;line-height:1;}
+  .toma-lbl{font-size:.58rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ink2);}
+  .toma-cell input[type=number]{width:48px;text-align:center;border:1.5px solid var(--border);border-radius:5px;padding:.3rem .2rem;font-size:.9rem;font-family:'DM Sans',sans-serif;font-weight:600;background:var(--bg);color:var(--ink);outline:none;transition:border-color .15s;}
+  .toma-cell input:focus{border-color:var(--accent);}
+
+  .del-btn{display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:#ccc;font-size:1rem;transition:color .15s;padding:.5rem;}
+  .del-btn:hover{color:var(--accent);}
+
+  .med-notes-row{border-top:1px solid var(--border);padding:.5rem 1rem;display:flex;align-items:center;gap:.6rem;background:var(--bg2);}
+  .med-notes-row label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);white-space:nowrap;}
+  .med-notes-row input{flex:1;border:1.5px solid var(--border);border-radius:5px;padding:.35rem .6rem;font-size:.82rem;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--ink);outline:none;}
+  .med-notes-row input:focus{border-color:var(--accent);}
+
+  .med-warning{padding:.4rem 1rem;font-size:.75rem;display:flex;align-items:center;gap:.4rem;border-top:1px solid;}
+  .med-warning.supply{background:#fde8e6;color:var(--accent);border-color:#f5b7b1;}
+
+  .add-btn{width:100%;border:2px dashed var(--border);border-radius:12px;background:transparent;padding:1rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink2);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem;}
+  .add-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(192,57,43,.04);}
+
+  .footer-actions{margin-top:2.5rem;display:flex;gap:1rem;justify-content:flex-end;align-items:center;flex-wrap:wrap;}
+
+  .toast{position:fixed;bottom:2rem;right:2rem;background:var(--ink);color:white;padding:.8rem 1.4rem;border-radius:8px;font-size:.85rem;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:320px;pointer-events:none;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .toast.success{background:var(--green);}
+  .toast.error{background:var(--accent);}
+  .toast.warn{background:var(--gold);}
+
+  .spin{width:14px;height:14px;border:2px solid #ddd;border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;display:inline-block;vertical-align:middle;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+
+  #preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;overflow-y:auto;padding:2rem;backdrop-filter:blur(4px);}
+  .preview-box{background:white;max-width:820px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .preview-bar{background:var(--ink);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;color:white;}
+
+  #pdf-content{padding:2.5rem;font-family:'DM Sans',sans-serif;}
+  .pdf-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:2px solid #1a1510;}
+  .pdf-logo{font-family:'DM Serif Display',serif;font-size:1.6rem;}
+  .pdf-logo span{color:#c0392b;}
+  .pdf-farm{text-align:right;font-size:.78rem;color:#666;line-height:1.6;}
+  .pdf-patient{background:#f8f6f2;border-radius:8px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;}
+  .pdf-pfield label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;display:block;}
+  .pdf-pfield span{font-size:.9rem;font-weight:600;color:#1a1510;}
+  .pdf-table{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .pdf-table th{background:#1a1510;color:white;padding:.55rem .7rem;text-align:left;font-size:.68rem;letter-spacing:.8px;text-transform:uppercase;font-weight:600;}
+  .pdf-table th.c{text-align:center;}
+  .pdf-table td{padding:.6rem .7rem;border-bottom:1px solid #e8e2d8;vertical-align:middle;}
+  .pdf-table tr:nth-child(even) td{background:#faf8f4;}
+  .pdf-table tr:last-child td{border-bottom:none;}
+  .tc{text-align:center;font-weight:700;font-size:1rem;}
+  .tc.empty{color:#ccc;font-weight:400;font-size:.8rem;}
+  .pdf-alert{background:#fde8e6;border-radius:6px;padding:.5rem .8rem;font-size:.75rem;color:#c0392b;margin-top:.5rem;display:flex;align-items:center;gap:.4rem;}
+  .pdf-footer{margin-top:2rem;border-top:1px solid #ddd;padding-top:1.2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;}
+  .pdf-footer-b label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:#999;font-weight:700;display:block;margin-bottom:.6rem;}
+  .sig-line{border-bottom:1.5px solid #ccc;height:48px;margin-bottom:.3rem;}
+  .pdf-obs{margin-top:1.5rem;background:#f8f6f2;border-radius:6px;padding:.8rem 1rem;}
+  .pdf-obs label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:#999;font-weight:700;display:block;margin-bottom:.3rem;}
+</style>
 </head>
 <body>
-<p class="p1">&lt;!DOCTYPE html&gt;</p>
-<p class="p1">&lt;html lang="es"&gt;</p>
-<p class="p1">&lt;head&gt;</p>
-<p class="p1">&lt;meta charset="UTF-8"&gt;</p>
-<p class="p1">&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
-<p class="p1">&lt;title&gt;PastilleroRx — Gestión de Medicación&lt;/title&gt;</p>
-<p class="p1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"&gt;&lt;/script&gt;</p>
-<p class="p1">&lt;link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&amp;family=DM+Sans:wght@300;400;500;600&amp;display=swap" rel="stylesheet"&gt;</p>
-<p class="p1">&lt;style&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>:root {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>--bg:#f5f0e8; --bg2:#ece7dc; --card:#faf8f4;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>--ink:#1a1510; --ink2:#5a5040; --accent:#c0392b;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>--green:#2d6a4f; --gold:#b8860b; --border:#d4c9b0;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>--shadow:rgba(26,21,16,0.08);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>--morning:#f9a825; --noon:#ef6c00; --evening:#1565c0; --night:#283593;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>*{margin:0;padding:0;box-sizing:border-box;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>header{background:var(--ink);color:var(--bg);padding:1.2rem 2.5rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,0.3);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.logo{font-family:'DM Serif Display',serif;font-size:1.6rem;letter-spacing:-.5px;display:flex;align-items:center;gap:.5rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.logo span{color:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.logo small{font-family:'DM Sans',sans-serif;font-size:.65rem;font-weight:300;letter-spacing:2px;text-transform:uppercase;color:#aaa;margin-left:.3rem;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn{padding:.55rem 1.2rem;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all .18s;border:none;letter-spacing:.3px;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-ghost{background:transparent;color:#ccc;border:1px solid #444;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-ghost:hover{background:#333;color:#fff;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-primary{background:var(--accent);color:white;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-primary:hover{background:#a93226;transform:translateY(-1px);box-shadow:0 4px 12px rgba(192,57,43,.3);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-success{background:var(--green);color:white;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-success:hover{background:#1e4d38;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.btn-lg{padding:.75rem 2rem;font-size:.95rem;border-radius:8px;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.container{max-width:1060px;margin:0 auto;padding:2rem 1.5rem 4rem;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-bar{display:flex;align-items:center;gap:.8rem;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.85rem 1.3rem;margin-bottom:1.5rem;flex-wrap:wrap;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-dot.green{background:#27ae60;box-shadow:0 0 0 3px rgba(39,174,96,.2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-dot.yellow{background:#f39c12;box-shadow:0 0 0 3px rgba(243,156,18,.2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-dot.red{background:#e74c3c;box-shadow:0 0 0 3px rgba(231,76,60,.2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-bar .msg{font-size:.82rem;color:var(--ink2);flex:1;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.status-bar .msg strong{color:var(--ink);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.patient-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.8rem 2rem;margin-bottom:2rem;box-shadow:0 2px 16px var(--shadow);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.patient-card h2{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:1.2rem;border-bottom:1px solid var(--border);padding-bottom:.8rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.patient-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>@media(max-width:700px){.patient-grid{grid-template-columns:1fr;}}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.field-group{display:flex;flex-direction:column;gap:.3rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.field-group label{font-size:.72rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;color:var(--ink2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.field-group input,.field-group select{background:var(--bg);border:1.5px solid var(--border);border-radius:7px;padding:.6rem .8rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);transition:border-color .15s;outline:none;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.field-group input:focus,.field-group select:focus{border-color:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.field-group.full{grid-column:1/-1;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toggle-link{font-size:.78rem;color:var(--accent);cursor:pointer;text-decoration:underline;margin-top:.5rem;display:inline-block;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.meds-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:.8rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.meds-header h2{font-family:'DM Serif Display',serif;font-size:1.3rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-legend{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-badge{display:flex;align-items:center;gap:.35rem;font-size:.75rem;font-weight:500;color:var(--ink2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-dot{width:10px;height:10px;border-radius:50%;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-row{background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:1rem;overflow:hidden;box-shadow:0 2px 8px var(--shadow);transition:box-shadow .2s;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-row:hover{box-shadow:0 4px 20px var(--shadow);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-row.psum-alert{border-left:4px solid var(--accent);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-top{display:grid;grid-template-columns:42px 170px 1fr 68px 68px 68px 68px 36px;align-items:stretch;min-height:74px;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-idx{background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:600;color:var(--ink2);border-right:1px solid var(--border);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-col{padding:.7rem .8rem;border-right:1px solid var(--border);display:flex;flex-direction:column;gap:.3rem;justify-content:center;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-col label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-row{display:flex;align-items:center;gap:.3rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-row input{width:100%;border:1.5px solid var(--border);border-radius:6px;padding:.45rem .6rem;font-size:.88rem;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;transition:border-color .15s;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-row input:focus{border-color:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-btn{background:var(--ink);color:white;border:none;border-radius:5px;padding:.35rem .5rem;font-size:.8rem;cursor:pointer;transition:background .15s;white-space:nowrap;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-btn:hover{background:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.cn-btn:disabled{background:#999;cursor:not-allowed;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-info-col{padding:.7rem 1rem;border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:center;gap:.2rem;min-width:0;overflow:hidden;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-name-display{font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-name-input{width:100%;border:1.5px dashed var(--border);border-radius:5px;padding:.3rem .5rem;font-size:.88rem;font-family:'DM Sans',sans-serif;font-weight:600;background:transparent;color:var(--ink);outline:none;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-name-input:focus{border-color:var(--accent);border-style:solid;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-meta-row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.1rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tag{background:var(--bg2);border-radius:4px;padding:.1rem .4rem;font-size:.65rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tag.alert{background:#fde8e6;color:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tag.ok{background:#e8f5e9;color:var(--green);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tag.manual{background:#fff3cd;color:var(--gold);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.meta-input{border:1.5px dashed var(--border);border-radius:4px;padding:.15rem .4rem;font-size:.72rem;font-family:'DM Sans',sans-serif;background:transparent;color:var(--ink2);outline:none;width:100px;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.meta-input:focus{border-color:var(--accent);border-style:solid;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-cell{border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.5rem;gap:.2rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-icon{font-size:1.1rem;line-height:1;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-lbl{font-size:.58rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;color:var(--ink2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-cell input[type=number]{width:48px;text-align:center;border:1.5px solid var(--border);border-radius:5px;padding:.3rem .2rem;font-size:.9rem;font-family:'DM Sans',sans-serif;font-weight:600;background:var(--bg);color:var(--ink);outline:none;transition:border-color .15s;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toma-cell input:focus{border-color:var(--accent);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.del-btn{display:flex;align-items:center;justify-content:center;background:transparent;border:none;cursor:pointer;color:#ccc;font-size:1rem;transition:color .15s;padding:.5rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.del-btn:hover{color:var(--accent);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-notes-row{border-top:1px solid var(--border);padding:.5rem 1rem;display:flex;align-items:center;gap:.6rem;background:var(--bg2);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-notes-row label{font-size:.65rem;font-weight:600;text-transform:uppercase;letter-spacing:1px;color:var(--ink2);white-space:nowrap;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-notes-row input{flex:1;border:1.5px solid var(--border);border-radius:5px;padding:.35rem .6rem;font-size:.82rem;font-family:'DM Sans',sans-serif;background:var(--card);color:var(--ink);outline:none;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-notes-row input:focus{border-color:var(--accent);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-warning{padding:.4rem 1rem;font-size:.75rem;display:flex;align-items:center;gap:.4rem;border-top:1px solid;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.med-warning.supply{background:#fde8e6;color:var(--accent);border-color:#f5b7b1;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.add-btn{width:100%;border:2px dashed var(--border);border-radius:12px;background:transparent;padding:1rem;font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink2);cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.5rem;margin-top:.5rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.add-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(192,57,43,.04);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.footer-actions{margin-top:2.5rem;display:flex;gap:1rem;justify-content:flex-end;align-items:center;flex-wrap:wrap;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toast{position:fixed;bottom:2rem;right:2rem;background:var(--ink);color:white;padding:.8rem 1.4rem;border-radius:8px;font-size:.85rem;font-weight:500;z-index:999;transform:translateY(20px);opacity:0;transition:all .3s;box-shadow:0 4px 16px rgba(0,0,0,.2);max-width:320px;pointer-events:none;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toast.show{transform:translateY(0);opacity:1;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toast.success{background:var(--green);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toast.error{background:var(--accent);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.toast.warn{background:var(--gold);}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>.spin{width:14px;height:14px;border:2px solid #ddd;border-top-color:var(--accent);border-radius:50%;animation:sp .6s linear infinite;display:inline-block;vertical-align:middle;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>@keyframes sp{to{transform:rotate(360deg);}}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>#preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;overflow-y:auto;padding:2rem;backdrop-filter:blur(4px);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.preview-box{background:white;max-width:820px;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.3);}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.preview-bar{background:var(--ink);padding:1rem 1.5rem;display:flex;justify-content:space-between;align-items:center;color:white;}</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>#pdf-content{padding:2.5rem;font-family:'DM Sans',sans-serif;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2rem;padding-bottom:1.2rem;border-bottom:2px solid #1a1510;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-logo{font-family:'DM Serif Display',serif;font-size:1.6rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-logo span{color:#c0392b;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-farm{text-align:right;font-size:.78rem;color:#666;line-height:1.6;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-patient{background:#f8f6f2;border-radius:8px;padding:1rem 1.2rem;margin-bottom:1.5rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-pfield label{font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;display:block;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-pfield span{font-size:.9rem;font-weight:600;color:#1a1510;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table{width:100%;border-collapse:collapse;font-size:.82rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table th{background:#1a1510;color:white;padding:.55rem .7rem;text-align:left;font-size:.68rem;letter-spacing:.8px;text-transform:uppercase;font-weight:600;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table th.c{text-align:center;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table td{padding:.6rem .7rem;border-bottom:1px solid #e8e2d8;vertical-align:middle;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table tr:nth-child(even) td{background:#faf8f4;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-table tr:last-child td{border-bottom:none;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tc{text-align:center;font-weight:700;font-size:1rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.tc.empty{color:#ccc;font-weight:400;font-size:.8rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-alert{background:#fde8e6;border-radius:6px;padding:.5rem .8rem;font-size:.75rem;color:#c0392b;margin-top:.5rem;display:flex;align-items:center;gap:.4rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-footer{margin-top:2rem;border-top:1px solid #ddd;padding-top:1.2rem;display:grid;grid-template-columns:1fr 1fr;gap:2rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-footer-b label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:#999;font-weight:700;display:block;margin-bottom:.6rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.sig-line{border-bottom:1.5px solid #ccc;height:48px;margin-bottom:.3rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-obs{margin-top:1.5rem;background:#f8f6f2;border-radius:6px;padding:.8rem 1rem;}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>.pdf-obs label{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:#999;font-weight:700;display:block;margin-bottom:.3rem;}</p>
-<p class="p1">&lt;/style&gt;</p>
-<p class="p1">&lt;/head&gt;</p>
-<p class="p1">&lt;body&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;header&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="logo"&gt;Pastillero&lt;span&gt;Rx&lt;/span&gt;&lt;small&gt;v2.0&lt;/small&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;nav style="display:flex;gap:.8rem"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-ghost" onclick="resetAll()"&gt;Nueva hoja&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary btn-lg" onclick="openPreview()"&gt;🖨️ Generar PDF&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/nav&gt;</p>
-<p class="p1">&lt;/header&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="container"&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="status-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="status-dot yellow" id="s-dot"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="msg" id="s-msg"&gt;&lt;strong&gt;Comprobando conexión con CIMA…&lt;/strong&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="patient-card"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Datos del paciente&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="patient-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;&lt;label&gt;Nombre completo&lt;/label&gt;&lt;input type="text" id="pac-nombre" placeholder="Ej: María García López"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;&lt;label&gt;Fecha de nacimiento&lt;/label&gt;&lt;input type="date" id="pac-fnac"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;&lt;label&gt;Médico responsable&lt;/label&gt;&lt;input type="text" id="pac-medico" placeholder="Ej: Dr. A. Martínez"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;&lt;label&gt;Fecha inicio tratamiento&lt;/label&gt;&lt;input type="date" id="pac-finicio"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Duración&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="pac-dur"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value=""&gt;Seleccionar...&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option&gt;7 días&lt;/option&gt;&lt;option&gt;15 días&lt;/option&gt;&lt;option&gt;1 mes&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option&gt;3 meses&lt;/option&gt;&lt;option&gt;6 meses&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;option&gt;Tratamiento crónico&lt;/option&gt;&lt;option&gt;Hasta nueva indicación&lt;/option&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group"&gt;&lt;label&gt;Nº Historia / DNI&lt;/label&gt;&lt;input type="text" id="pac-id" placeholder="Opcional"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="field-group full"&gt;&lt;label&gt;Observaciones generales&lt;/label&gt;&lt;input type="text" id="pac-obs" placeholder="Alergias, condiciones especiales..."&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;span class="toggle-link" onclick="toggleEl('farm-section')"&gt;+ Datos de la farmacia (aparecen en el PDF)&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="farm-section" style="display:none;margin-top:1rem"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="patient-grid"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field-group"&gt;&lt;label&gt;Nombre farmacia&lt;/label&gt;&lt;input type="text" id="f-nombre" placeholder="Farmacia Central"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field-group"&gt;&lt;label&gt;Farmacéutico/a&lt;/label&gt;&lt;input type="text" id="f-farm" placeholder="Lcdo. Juan Pérez"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field-group"&gt;&lt;label&gt;Dirección&lt;/label&gt;&lt;input type="text" id="f-dir" placeholder="Calle Mayor 12, Madrid"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field-group"&gt;&lt;label&gt;Teléfono&lt;/label&gt;&lt;input type="text" id="f-tel" placeholder="91 234 56 78"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="field-group"&gt;&lt;label&gt;Email&lt;/label&gt;&lt;input type="text" id="f-email" placeholder="farmacia@ejemplo.es"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="meds-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;h2&gt;Medicamentos&lt;/h2&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="toma-legend"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="toma-badge"&gt;&lt;div class="toma-dot" style="background:var(--morning)"&gt;&lt;/div&gt;Mañana&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="toma-badge"&gt;&lt;div class="toma-dot" style="background:var(--noon)"&gt;&lt;/div&gt;Mediodía&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="toma-badge"&gt;&lt;div class="toma-dot" style="background:var(--evening)"&gt;&lt;/div&gt;Tarde&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="toma-badge"&gt;&lt;div class="toma-dot" style="background:var(--night)"&gt;&lt;/div&gt;Noche&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="meds-list"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;button class="add-btn" onclick="addMed()"&gt;&lt;span style="font-size:1.1rem"&gt;＋&lt;/span&gt; Añadir medicamento&lt;/button&gt;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="footer-actions"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;span style="font-size:.8rem;color:var(--ink2)"&gt;Datos de CIMA — AEMPS · España&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-ghost btn-lg" onclick="resetAll()"&gt;Limpiar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;button class="btn btn-primary btn-lg" onclick="openPreview()"&gt;🖨️ Vista previa y PDF&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div id="preview-overlay"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="preview-box"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="preview-bar"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;span&gt;Vista previa del PDF&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="display:flex;gap:.8rem"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-success" onclick="downloadPDF()"&gt;⬇ Descargar PDF&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="btn btn-ghost" onclick="document.getElementById('preview-overlay').style.display='none'"&gt;Cerrar&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="pdf-content"&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
-<p class="p1">&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;div class="toast" id="toast"&gt;&lt;/div&gt;</p>
-<p class="p2"><br></p>
-<p class="p1">&lt;script&gt;</p>
-<p class="p1">let meds = [], idctr = 0, cimaOk = false;</p>
-<p class="p2"><br></p>
-<p class="p1">function toast(msg, type='') {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const t = document.getElementById('toast');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>t.textContent = msg; t.className = 'toast show ' + type;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(() =&gt; t.className = 'toast', 3500);</p>
-<p class="p1">}</p>
-<p class="p1">function toggleEl(id) { const e=document.getElementById(id); e.style.display=e.style.display==='none'?'block':'none'; }</p>
-<p class="p1">function val(id) { return document.getElementById(id)?.value||''; }</p>
-<p class="p1">function setStatus(color, html) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('s-dot').className = `status-dot ${color}`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('s-msg').innerHTML = html;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">const PROXIES = [</p>
-<p class="p1"><span class="Apple-converted-space">  </span>u =&gt; `https://corsproxy.io/?url=${encodeURIComponent(u)}`,</p>
-<p class="p1"><span class="Apple-converted-space">  </span>u =&gt; `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,</p>
-<p class="p1"><span class="Apple-converted-space">  </span>u =&gt; `https://thingproxy.freeboard.io/fetch/${u}`,</p>
-<p class="p1">];</p>
-<p class="p2"><br></p>
-<p class="p1">async function tryFetch(url, timeout=7000) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const r = await fetch(url, {signal:AbortSignal.timeout(timeout)});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>if (r.ok) return await r.json();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} catch(_) {}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>for (const pFn of PROXIES) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const r = await fetch(pFn(url), {signal:AbortSignal.timeout(timeout)});</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if (!r.ok) continue;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const raw = await r.text();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>let parsed;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>try { const w=JSON.parse(raw); parsed=typeof w.contents==='string'?JSON.parse(w.contents):w; }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>catch(_) { parsed=JSON.parse(raw); }</p>
-<p class="p1"><span class="Apple-converted-space">      </span>return parsed;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>} catch(_) {}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>return null;</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">async function checkCima() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>setStatus('yellow','Comprobando conexión con CIMA (AEMPS)…');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const data = await tryFetch('https://cima.aemps.es/cima/rest/medicamento?cn=656568');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (data &amp;&amp; data.nregistro) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>cimaOk = true;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setStatus('green','&lt;strong&gt;✓ Conectado a CIMA (AEMPS)&lt;/strong&gt; — Introduce el código nacional y pulsa 🔍 para autocompletar.');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>cimaOk = false;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>setStatus('red','&lt;strong&gt;Sin conexión a CIMA&lt;/strong&gt; — Modo manual: rellena los datos a mano. El PDF se genera igualmente.');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderMeds();</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">async function lookupCN(id) {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const med = meds.find(m=&gt;m.id===id);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (!med||!med.cn.trim()) { toast('Introduce un código nacional primero','warn'); return; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (!cimaOk) { toast('Sin conexión a CIMA. Rellena los datos manualmente.','warn'); return; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const btn = document.querySelector(`[data-id="${id}"] .cn-btn`);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (btn) { btn.disabled=true; btn.innerHTML='&lt;span class="spin"&gt;&lt;/span&gt;'; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const data = await tryFetch(`https://cima.aemps.es/cima/rest/medicamento?cn=${med.cn.trim()}`);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (btn) { btn.disabled=false; btn.textContent='🔍'; }</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (data &amp;&amp; data.nregistro) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>med.nombre=data.nombre||''; med.forma_farm=data.formaFarmaceutica?.nombre||'';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>med.dosis=data.dosis||''; med.pactivos=data.pactivos||'';</p>
-<p class="p1"><span class="Apple-converted-space">    </span>med.lab=data.labtitular||''; med.psum=!!data.psum;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>med.nreg=data.nregistro; med.loaded=true;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>renderMeds(); toast(`✓ ${med.nombre}`,'success');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} else {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>toast('Código no encontrado en CIMA','error');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function addMed() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const id = ++idctr;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>meds.push({id, cn:'', nombre:'', forma_farm:'', dosis:'', pactivos:'', lab:'',</p>
-<p class="p1"><span class="Apple-converted-space">    </span>psum:false, manana:'', mediodia:'', tarde:'', noche:'', notas:'', loaded:false});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderMeds();</p>
-<p class="p1"><span class="Apple-converted-space">  </span>setTimeout(()=&gt;{ document.querySelector(`[data-id="${id}"] .cn-row input`)?.focus(); },60);</p>
-<p class="p1">}</p>
-<p class="p1">function delMed(id) { meds=meds.filter(m=&gt;m.id!==id); renderMeds(); }</p>
-<p class="p1">function setMed(id,f,v) { const m=meds.find(m=&gt;m.id===id); if(m) m[f]=v; }</p>
-<p class="p2"><br></p>
-<p class="p1">function renderMeds() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const list = document.getElementById('meds-list');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>list.innerHTML = '';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if (!meds.length) {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>list.innerHTML=`&lt;div style="text-align:center;padding:2.5rem;color:var(--ink2);font-size:.9rem"&gt;&lt;div style="font-size:2rem;margin-bottom:.5rem"&gt;💊&lt;/div&gt;Pulsa el botón de abajo para añadir medicamentos.&lt;/div&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>}</p>
-<p class="p1"><span class="Apple-converted-space">  </span>meds.forEach((med,idx)=&gt;{</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const nameEl = med.loaded</p>
-<p class="p1"><span class="Apple-converted-space">      </span>? `&lt;div class="med-name-display"&gt;${med.nombre}&lt;/div&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">      </span>: `&lt;input class="med-name-input" type="text" placeholder="Nombre del medicamento" value="${med.nombre}" onchange="setMed(${med.id},'nombre',this.value)"&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const ffEl = (med.loaded &amp;&amp; med.forma_farm)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>? `&lt;span class="tag"&gt;${med.forma_farm}&lt;/span&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">      </span>: `&lt;input class="meta-input" type="text" placeholder="Forma farmac." value="${med.forma_farm}" onchange="setMed(${med.id},'forma_farm',this.value)"&gt;`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const dosisEl = (med.loaded &amp;&amp; med.dosis)</p>
-<p class="p1"><span class="Apple-converted-space">      </span>? `&lt;span style="font-size:.75rem;font-weight:600"&gt;${med.dosis}&lt;/span&gt;`</p>
-<p class="p1"><span class="Apple-converted-space">      </span>: `&lt;input class="meta-input" type="text" placeholder="Dosis" value="${med.dosis}" style="width:80px" onchange="setMed(${med.id},'dosis',this.value)"&gt;`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">    </span>const d = document.createElement('div');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>d.className = 'med-row'+(med.psum?' psum-alert':'');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>d.setAttribute('data-id', med.id);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>d.innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="med-top"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="med-idx"&gt;${idx+1}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="cn-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;label&gt;Cód. Nacional&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="cn-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;input type="text" placeholder="Ej: 656568" value="${med.cn}"</p>
-<p class="p1"><span class="Apple-converted-space">              </span>onchange="setMed(${med.id},'cn',this.value)"</p>
-<p class="p1"><span class="Apple-converted-space">              </span>onkeydown="if(event.key==='Enter')lookupCN(${med.id})" maxlength="12"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>&lt;button class="cn-btn" onclick="lookupCN(${med.id})"&gt;🔍&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="med-info-col"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>${nameEl}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="med-meta-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${ffEl}${dosisEl}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${med.lab?`&lt;span style="font-size:.7rem;color:#999"&gt;${med.lab}&lt;/span&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">            </span>${med.psum?`&lt;span class="tag alert"&gt;⚠ Suministro&lt;/span&gt;`:(med.loaded?`&lt;span class="tag ok"&gt;✓ CIMA&lt;/span&gt;`:`&lt;span class="tag manual"&gt;✏ Manual&lt;/span&gt;`)}</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="toma-cell"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="toma-icon"&gt;🌅&lt;/div&gt;&lt;div class="toma-lbl"&gt;Mañana&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.manana}" onchange="setMed(${med.id},'manana',this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="toma-cell"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="toma-icon"&gt;☀️&lt;/div&gt;&lt;div class="toma-lbl"&gt;Mediodía&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.mediodia}" onchange="setMed(${med.id},'mediodia',this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="toma-cell"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="toma-icon"&gt;🌇&lt;/div&gt;&lt;div class="toma-lbl"&gt;Tarde&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.tarde}" onchange="setMed(${med.id},'tarde',this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="toma-cell"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="toma-icon"&gt;🌙&lt;/div&gt;&lt;div class="toma-lbl"&gt;Noche&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">          </span>&lt;input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.noche}" onchange="setMed(${med.id},'noche',this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="del-btn" onclick="delMed(${med.id})"&gt;✕&lt;/button&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="med-notes-row"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;label&gt;Instrucciones:&lt;/label&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;input type="text" placeholder="Ej: Tomar con el desayuno, no partir, espaciar 8h..."</p>
-<p class="p1"><span class="Apple-converted-space">          </span>value="${med.notas}" onchange="setMed(${med.id},'notas',this.value)"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${med.psum?`&lt;div class="med-warning supply"&gt;⚠️ Problema de suministro activo según CIMA/AEMPS. Consultar alternativas.&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>list.appendChild(d);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>});</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function openPreview() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const today = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const psums = meds.filter(m=&gt;m.psum);</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const tc = v =&gt; (!v||v==='0') ? '&lt;td class="tc empty"&gt;—&lt;/td&gt;' : `&lt;td class="tc"&gt;${v}&lt;/td&gt;`;</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>const rows = meds.map((m,i)=&gt;`&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;td style="font-size:.72rem;color:#999;text-align:center"&gt;${i+1}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div style="font-weight:600;font-size:.85rem"&gt;${m.nombre||`[CN: ${m.cn||'?'}]`}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>${m.pactivos?`&lt;div style="font-size:.7rem;color:#888;margin-top:2px"&gt;${m.pactivos}&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;td style="font-size:.75rem;color:#555"&gt;${m.forma_farm||'—'}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;td style="font-size:.75rem;font-weight:600"&gt;${m.dosis||'—'}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>${tc(m.manana)}${tc(m.mediodia)}${tc(m.tarde)}${tc(m.noche)}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;td style="font-size:.72rem;color:#666"&gt;${m.notas||''}&lt;/td&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>&lt;/tr&gt;`).join('');</p>
-<p class="p2"><br></p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('pdf-content').innerHTML = `</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pdf-header"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="pdf-logo"&gt;Pastillero&lt;span&gt;Rx&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="font-size:.75rem;color:#888;margin-top:.2rem"&gt;Hoja de medicación personalizada&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-farm"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${val('f-nombre')?`&lt;strong style="font-size:.9rem;color:#1a1510"&gt;${val('f-nombre')}&lt;/strong&gt;&lt;br&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${val('f-farm')?`${val('f-farm')}&lt;br&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${val('f-dir')?`${val('f-dir')}&lt;br&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${val('f-tel')?`Tel: ${val('f-tel')}&lt;br&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>${val('f-email')?`${val('f-email')}&lt;br&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;span style="color:#aaa"&gt;Emitido: ${today}&lt;/span&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pdf-patient"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Paciente&lt;/label&gt;&lt;span&gt;${val('pac-nombre')||'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Fecha nacimiento&lt;/label&gt;&lt;span&gt;${val('pac-fnac')?new Date(val('pac-fnac')).toLocaleDateString('es-ES'):'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Médico&lt;/label&gt;&lt;span&gt;${val('pac-medico')||'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Inicio tratamiento&lt;/label&gt;&lt;span&gt;${val('pac-finicio')?new Date(val('pac-finicio')).toLocaleDateString('es-ES'):'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Duración&lt;/label&gt;&lt;span&gt;${val('pac-dur')||'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-pfield"&gt;&lt;label&gt;Historia / DNI&lt;/label&gt;&lt;span&gt;${val('pac-id')||'—'}&lt;/span&gt;&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>${psums.length?`&lt;div class="pdf-alert"&gt;⚠️ &lt;strong&gt;Alerta suministro:&lt;/strong&gt; ${psums.map(m=&gt;m.nombre||m.cn).join(', ')} — problemas activos en CIMA/AEMPS.&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin:1.2rem 0 .8rem"&gt;Pauta de medicación&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;table class="pdf-table"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;thead&gt;&lt;tr&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;#&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Medicamento / Principio activo&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Forma farm.&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Dosis&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th class="c"&gt;🌅&lt;br&gt;&lt;span style="font-size:.62rem"&gt;Mañana&lt;/span&gt;&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th class="c"&gt;☀️&lt;br&gt;&lt;span style="font-size:.62rem"&gt;Mediodía&lt;/span&gt;&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th class="c"&gt;🌇&lt;br&gt;&lt;span style="font-size:.62rem"&gt;Tarde&lt;/span&gt;&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th class="c"&gt;🌙&lt;br&gt;&lt;span style="font-size:.62rem"&gt;Noche&lt;/span&gt;&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">        </span>&lt;th&gt;Instrucciones&lt;/th&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;/tr&gt;&lt;/thead&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;tbody&gt;${rows||'&lt;tr&gt;&lt;td colspan="9" style="text-align:center;color:#aaa;padding:1.5rem"&gt;Sin medicamentos&lt;/td&gt;&lt;/tr&gt;'}&lt;/tbody&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/table&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>${val('pac-obs')?`&lt;div class="pdf-obs"&gt;&lt;label&gt;Observaciones&lt;/label&gt;&lt;span&gt;${val('pac-obs')}&lt;/span&gt;&lt;/div&gt;`:''}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="pdf-footer"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-footer-b"&gt;&lt;label&gt;Firma del farmacéutico/a&lt;/label&gt;&lt;div class="sig-line"&gt;&lt;/div&gt;${val('f-farm')?`&lt;div style="font-size:.78rem;color:#666"&gt;${val('f-farm')}&lt;/div&gt;`:''}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="pdf-footer-b"&gt;&lt;label&gt;Conformidad del paciente&lt;/label&gt;&lt;div class="sig-line"&gt;&lt;/div&gt;${val('pac-nombre')?`&lt;div style="font-size:.78rem;color:#666"&gt;${val('pac-nombre')}&lt;/div&gt;`:''}&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;div style="margin-top:1.5rem;font-size:.65rem;color:#aaa;border-top:1px solid #eee;padding-top:.8rem;"&gt;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>Información de CIMA — Centro de Información online de Medicamentos de la AEMPS (cima.aemps.es). No sustituye la consulta médica ni farmacéutica. Generado el ${today}.</p>
-<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>`;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('preview-overlay').style.display = 'block';</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">async function downloadPDF() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>toast('Generando PDF…');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const {jsPDF} = window.jspdf;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>const el = document.getElementById('pdf-content');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>try {</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const canvas = await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const pW=pdf.internal.pageSize.getWidth(), pH=pdf.internal.pageSize.getHeight();</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const m=10, avW=pW-m*2, ratio=avW/canvas.width;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const totalH=canvas.height*ratio, pageH=pH-m*2;</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const pages=Math.ceil(totalH/pageH);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>for(let p=0;p&lt;pages;p++){</p>
-<p class="p1"><span class="Apple-converted-space">      </span>if(p&gt;0)pdf.addPage();</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const srcY=(p*pageH)/ratio, srcH=Math.min(pageH/ratio,canvas.height-srcY);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>const sc=document.createElement('canvas');</p>
-<p class="p1"><span class="Apple-converted-space">      </span>sc.width=canvas.width; sc.height=srcH;</p>
-<p class="p1"><span class="Apple-converted-space">      </span>sc.getContext('2d').drawImage(canvas,0,srcY,canvas.width,srcH,0,0,canvas.width,srcH);</p>
-<p class="p1"><span class="Apple-converted-space">      </span>pdf.addImage(sc.toDataURL('image/jpeg',.95),'JPEG',m,m,avW,srcH*ratio);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>}</p>
-<p class="p1"><span class="Apple-converted-space">    </span>const name=(val('pac-nombre')||'paciente').replace(/\s+/g,'_');</p>
-<p class="p1"><span class="Apple-converted-space">    </span>pdf.save(`pastillero_${name}_${new Date().toISOString().slice(0,10)}.pdf`);</p>
-<p class="p1"><span class="Apple-converted-space">    </span>toast('✓ PDF descargado','success');</p>
-<p class="p1"><span class="Apple-converted-space">  </span>} catch(e){ console.error(e); toast('Error al generar PDF','error'); }</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">function resetAll() {</p>
-<p class="p1"><span class="Apple-converted-space">  </span>if(meds.length&amp;&amp;!confirm('¿Limpiar todo?'))return;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>meds=[]; idctr=0;</p>
-<p class="p1"><span class="Apple-converted-space">  </span>['pac-nombre','pac-fnac','pac-medico','pac-finicio','pac-id','pac-obs',</p>
-<p class="p1"><span class="Apple-converted-space">   </span>'f-nombre','f-farm','f-dir','f-tel','f-email'].forEach(id=&gt;{const e=document.getElementById(id);if(e)e.value='';});</p>
-<p class="p1"><span class="Apple-converted-space">  </span>document.getElementById('pac-dur').value='';</p>
-<p class="p1"><span class="Apple-converted-space">  </span>renderMeds(); toast('Hoja limpiada');</p>
-<p class="p1">}</p>
-<p class="p2"><br></p>
-<p class="p1">document.getElementById('preview-overlay').addEventListener('click',function(e){if(e.target===this)this.style.display='none';});</p>
-<p class="p2"><br></p>
-<p class="p1">renderMeds();</p>
-<p class="p1">checkCima();</p>
-<p class="p1">&lt;/script&gt;</p>
-<p class="p1">&lt;/body&gt;</p>
-<p class="p1">&lt;/html&gt;</p>
+
+<header>
+  <div class="logo">Pastillero<span>Rx</span><small>v2.0</small></div>
+  <nav style="display:flex;gap:.8rem">
+    <button class="btn btn-ghost" onclick="resetAll()">Nueva hoja</button>
+    <button class="btn btn-primary btn-lg" onclick="openPreview()">🖨️ Generar PDF</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <div class="status-bar">
+    <div class="status-dot yellow" id="s-dot"></div>
+    <div class="msg" id="s-msg"><strong>Comprobando conexión con CIMA…</strong></div>
+  </div>
+
+  <div class="patient-card">
+    <h2>Datos del paciente</h2>
+    <div class="patient-grid">
+      <div class="field-group"><label>Nombre completo</label><input type="text" id="pac-nombre" placeholder="Ej: María García López"></div>
+      <div class="field-group"><label>Fecha de nacimiento</label><input type="date" id="pac-fnac"></div>
+      <div class="field-group"><label>Médico responsable</label><input type="text" id="pac-medico" placeholder="Ej: Dr. A. Martínez"></div>
+      <div class="field-group"><label>Fecha inicio tratamiento</label><input type="date" id="pac-finicio"></div>
+      <div class="field-group">
+        <label>Duración</label>
+        <select id="pac-dur">
+          <option value="">Seleccionar...</option>
+          <option>7 días</option><option>15 días</option><option>1 mes</option>
+          <option>3 meses</option><option>6 meses</option>
+          <option>Tratamiento crónico</option><option>Hasta nueva indicación</option>
+        </select>
+      </div>
+      <div class="field-group"><label>Nº Historia / DNI</label><input type="text" id="pac-id" placeholder="Opcional"></div>
+      <div class="field-group full"><label>Observaciones generales</label><input type="text" id="pac-obs" placeholder="Alergias, condiciones especiales..."></div>
+    </div>
+    <span class="toggle-link" onclick="toggleEl('farm-section')">+ Datos de la farmacia (aparecen en el PDF)</span>
+    <div id="farm-section" style="display:none;margin-top:1rem">
+      <div class="patient-grid">
+        <div class="field-group"><label>Nombre farmacia</label><input type="text" id="f-nombre" placeholder="Farmacia Central"></div>
+        <div class="field-group"><label>Farmacéutico/a</label><input type="text" id="f-farm" placeholder="Lcdo. Juan Pérez"></div>
+        <div class="field-group"><label>Dirección</label><input type="text" id="f-dir" placeholder="Calle Mayor 12, Madrid"></div>
+        <div class="field-group"><label>Teléfono</label><input type="text" id="f-tel" placeholder="91 234 56 78"></div>
+        <div class="field-group"><label>Email</label><input type="text" id="f-email" placeholder="farmacia@ejemplo.es"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="meds-header">
+    <h2>Medicamentos</h2>
+    <div class="toma-legend">
+      <div class="toma-badge"><div class="toma-dot" style="background:var(--morning)"></div>Mañana</div>
+      <div class="toma-badge"><div class="toma-dot" style="background:var(--noon)"></div>Mediodía</div>
+      <div class="toma-badge"><div class="toma-dot" style="background:var(--evening)"></div>Tarde</div>
+      <div class="toma-badge"><div class="toma-dot" style="background:var(--night)"></div>Noche</div>
+    </div>
+  </div>
+
+  <div id="meds-list"></div>
+  <button class="add-btn" onclick="addMed()"><span style="font-size:1.1rem">＋</span> Añadir medicamento</button>
+
+  <div class="footer-actions">
+    <span style="font-size:.8rem;color:var(--ink2)">Datos de CIMA — AEMPS · España</span>
+    <button class="btn btn-ghost btn-lg" onclick="resetAll()">Limpiar</button>
+    <button class="btn btn-primary btn-lg" onclick="openPreview()">🖨️ Vista previa y PDF</button>
+  </div>
+</div>
+
+<div id="preview-overlay">
+  <div class="preview-box">
+    <div class="preview-bar">
+      <span>Vista previa del PDF</span>
+      <div style="display:flex;gap:.8rem">
+        <button class="btn btn-success" onclick="downloadPDF()">⬇ Descargar PDF</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('preview-overlay').style.display='none'">Cerrar</button>
+      </div>
+    </div>
+    <div id="pdf-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let meds = [], idctr = 0, cimaOk = false;
+
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show ' + type;
+  setTimeout(() => t.className = 'toast', 3500);
+}
+function toggleEl(id) { const e=document.getElementById(id); e.style.display=e.style.display==='none'?'block':'none'; }
+function val(id) { return document.getElementById(id)?.value||''; }
+function setStatus(color, html) {
+  document.getElementById('s-dot').className = `status-dot ${color}`;
+  document.getElementById('s-msg').innerHTML = html;
+}
+
+const PROXIES = [
+  u => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+  u => `https://api.allorigins.win/get?url=${encodeURIComponent(u)}`,
+  u => `https://thingproxy.freeboard.io/fetch/${u}`,
+];
+
+async function tryFetch(url, timeout=7000) {
+  try {
+    const r = await fetch(url, {signal:AbortSignal.timeout(timeout)});
+    if (r.ok) return await r.json();
+  } catch(_) {}
+  for (const pFn of PROXIES) {
+    try {
+      const r = await fetch(pFn(url), {signal:AbortSignal.timeout(timeout)});
+      if (!r.ok) continue;
+      const raw = await r.text();
+      let parsed;
+      try { const w=JSON.parse(raw); parsed=typeof w.contents==='string'?JSON.parse(w.contents):w; }
+      catch(_) { parsed=JSON.parse(raw); }
+      return parsed;
+    } catch(_) {}
+  }
+  return null;
+}
+
+async function checkCima() {
+  setStatus('yellow','Comprobando conexión con CIMA (AEMPS)…');
+  const data = await tryFetch('https://cima.aemps.es/cima/rest/medicamento?cn=656568');
+  if (data && data.nregistro) {
+    cimaOk = true;
+    setStatus('green','<strong>✓ Conectado a CIMA (AEMPS)</strong> — Introduce el código nacional y pulsa 🔍 para autocompletar.');
+  } else {
+    cimaOk = false;
+    setStatus('red','<strong>Sin conexión a CIMA</strong> — Modo manual: rellena los datos a mano. El PDF se genera igualmente.');
+  }
+  renderMeds();
+}
+
+async function lookupCN(id) {
+  const med = meds.find(m=>m.id===id);
+  if (!med||!med.cn.trim()) { toast('Introduce un código nacional primero','warn'); return; }
+  if (!cimaOk) { toast('Sin conexión a CIMA. Rellena los datos manualmente.','warn'); return; }
+  const btn = document.querySelector(`[data-id="${id}"] .cn-btn`);
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span>'; }
+  const data = await tryFetch(`https://cima.aemps.es/cima/rest/medicamento?cn=${med.cn.trim()}`);
+  if (btn) { btn.disabled=false; btn.textContent='🔍'; }
+  if (data && data.nregistro) {
+    med.nombre=data.nombre||''; med.forma_farm=data.formaFarmaceutica?.nombre||'';
+    med.dosis=data.dosis||''; med.pactivos=data.pactivos||'';
+    med.lab=data.labtitular||''; med.psum=!!data.psum;
+    med.nreg=data.nregistro; med.loaded=true;
+    renderMeds(); toast(`✓ ${med.nombre}`,'success');
+  } else {
+    toast('Código no encontrado en CIMA','error');
+  }
+}
+
+function addMed() {
+  const id = ++idctr;
+  meds.push({id, cn:'', nombre:'', forma_farm:'', dosis:'', pactivos:'', lab:'',
+    psum:false, manana:'', mediodia:'', tarde:'', noche:'', notas:'', loaded:false});
+  renderMeds();
+  setTimeout(()=>{ document.querySelector(`[data-id="${id}"] .cn-row input`)?.focus(); },60);
+}
+function delMed(id) { meds=meds.filter(m=>m.id!==id); renderMeds(); }
+function setMed(id,f,v) { const m=meds.find(m=>m.id===id); if(m) m[f]=v; }
+
+function renderMeds() {
+  const list = document.getElementById('meds-list');
+  list.innerHTML = '';
+  if (!meds.length) {
+    list.innerHTML=`<div style="text-align:center;padding:2.5rem;color:var(--ink2);font-size:.9rem"><div style="font-size:2rem;margin-bottom:.5rem">💊</div>Pulsa el botón de abajo para añadir medicamentos.</div>`;
+    return;
+  }
+  meds.forEach((med,idx)=>{
+    const nameEl = med.loaded
+      ? `<div class="med-name-display">${med.nombre}</div>`
+      : `<input class="med-name-input" type="text" placeholder="Nombre del medicamento" value="${med.nombre}" onchange="setMed(${med.id},'nombre',this.value)">`;
+    const ffEl = (med.loaded && med.forma_farm)
+      ? `<span class="tag">${med.forma_farm}</span>`
+      : `<input class="meta-input" type="text" placeholder="Forma farmac." value="${med.forma_farm}" onchange="setMed(${med.id},'forma_farm',this.value)">`;
+    const dosisEl = (med.loaded && med.dosis)
+      ? `<span style="font-size:.75rem;font-weight:600">${med.dosis}</span>`
+      : `<input class="meta-input" type="text" placeholder="Dosis" value="${med.dosis}" style="width:80px" onchange="setMed(${med.id},'dosis',this.value)">`;
+
+    const d = document.createElement('div');
+    d.className = 'med-row'+(med.psum?' psum-alert':'');
+    d.setAttribute('data-id', med.id);
+    d.innerHTML = `
+      <div class="med-top">
+        <div class="med-idx">${idx+1}</div>
+        <div class="cn-col">
+          <label>Cód. Nacional</label>
+          <div class="cn-row">
+            <input type="text" placeholder="Ej: 656568" value="${med.cn}"
+              onchange="setMed(${med.id},'cn',this.value)"
+              onkeydown="if(event.key==='Enter')lookupCN(${med.id})" maxlength="12">
+            <button class="cn-btn" onclick="lookupCN(${med.id})">🔍</button>
+          </div>
+        </div>
+        <div class="med-info-col">
+          ${nameEl}
+          <div class="med-meta-row">
+            ${ffEl}${dosisEl}
+            ${med.lab?`<span style="font-size:.7rem;color:#999">${med.lab}</span>`:''}
+            ${med.psum?`<span class="tag alert">⚠ Suministro</span>`:(med.loaded?`<span class="tag ok">✓ CIMA</span>`:`<span class="tag manual">✏ Manual</span>`)}
+          </div>
+        </div>
+        <div class="toma-cell">
+          <div class="toma-icon">🌅</div><div class="toma-lbl">Mañana</div>
+          <input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.manana}" onchange="setMed(${med.id},'manana',this.value)">
+        </div>
+        <div class="toma-cell">
+          <div class="toma-icon">☀️</div><div class="toma-lbl">Mediodía</div>
+          <input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.mediodia}" onchange="setMed(${med.id},'mediodia',this.value)">
+        </div>
+        <div class="toma-cell">
+          <div class="toma-icon">🌇</div><div class="toma-lbl">Tarde</div>
+          <input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.tarde}" onchange="setMed(${med.id},'tarde',this.value)">
+        </div>
+        <div class="toma-cell">
+          <div class="toma-icon">🌙</div><div class="toma-lbl">Noche</div>
+          <input type="number" min="0" max="10" step="0.5" placeholder="0" value="${med.noche}" onchange="setMed(${med.id},'noche',this.value)">
+        </div>
+        <button class="del-btn" onclick="delMed(${med.id})">✕</button>
+      </div>
+      <div class="med-notes-row">
+        <label>Instrucciones:</label>
+        <input type="text" placeholder="Ej: Tomar con el desayuno, no partir, espaciar 8h..."
+          value="${med.notas}" onchange="setMed(${med.id},'notas',this.value)">
+      </div>
+      ${med.psum?`<div class="med-warning supply">⚠️ Problema de suministro activo según CIMA/AEMPS. Consultar alternativas.</div>`:''}
+    `;
+    list.appendChild(d);
+  });
+}
+
+function openPreview() {
+  const today = new Date().toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const psums = meds.filter(m=>m.psum);
+  const tc = v => (!v||v==='0') ? '<td class="tc empty">—</td>' : `<td class="tc">${v}</td>`;
+
+  const rows = meds.map((m,i)=>`<tr>
+    <td style="font-size:.72rem;color:#999;text-align:center">${i+1}</td>
+    <td>
+      <div style="font-weight:600;font-size:.85rem">${m.nombre||`[CN: ${m.cn||'?'}]`}</div>
+      ${m.pactivos?`<div style="font-size:.7rem;color:#888;margin-top:2px">${m.pactivos}</div>`:''}
+    </td>
+    <td style="font-size:.75rem;color:#555">${m.forma_farm||'—'}</td>
+    <td style="font-size:.75rem;font-weight:600">${m.dosis||'—'}</td>
+    ${tc(m.manana)}${tc(m.mediodia)}${tc(m.tarde)}${tc(m.noche)}
+    <td style="font-size:.72rem;color:#666">${m.notas||''}</td>
+  </tr>`).join('');
+
+  document.getElementById('pdf-content').innerHTML = `
+    <div class="pdf-header">
+      <div>
+        <div class="pdf-logo">Pastillero<span>Rx</span></div>
+        <div style="font-size:.75rem;color:#888;margin-top:.2rem">Hoja de medicación personalizada</div>
+      </div>
+      <div class="pdf-farm">
+        ${val('f-nombre')?`<strong style="font-size:.9rem;color:#1a1510">${val('f-nombre')}</strong><br>`:''}
+        ${val('f-farm')?`${val('f-farm')}<br>`:''}
+        ${val('f-dir')?`${val('f-dir')}<br>`:''}
+        ${val('f-tel')?`Tel: ${val('f-tel')}<br>`:''}
+        ${val('f-email')?`${val('f-email')}<br>`:''}
+        <span style="color:#aaa">Emitido: ${today}</span>
+      </div>
+    </div>
+    <div class="pdf-patient">
+      <div class="pdf-pfield"><label>Paciente</label><span>${val('pac-nombre')||'—'}</span></div>
+      <div class="pdf-pfield"><label>Fecha nacimiento</label><span>${val('pac-fnac')?new Date(val('pac-fnac')).toLocaleDateString('es-ES'):'—'}</span></div>
+      <div class="pdf-pfield"><label>Médico</label><span>${val('pac-medico')||'—'}</span></div>
+      <div class="pdf-pfield"><label>Inicio tratamiento</label><span>${val('pac-finicio')?new Date(val('pac-finicio')).toLocaleDateString('es-ES'):'—'}</span></div>
+      <div class="pdf-pfield"><label>Duración</label><span>${val('pac-dur')||'—'}</span></div>
+      <div class="pdf-pfield"><label>Historia / DNI</label><span>${val('pac-id')||'—'}</span></div>
+    </div>
+    ${psums.length?`<div class="pdf-alert">⚠️ <strong>Alerta suministro:</strong> ${psums.map(m=>m.nombre||m.cn).join(', ')} — problemas activos en CIMA/AEMPS.</div>`:''}
+    <div style="font-family:'DM Serif Display',serif;font-size:1.1rem;margin:1.2rem 0 .8rem">Pauta de medicación</div>
+    <table class="pdf-table">
+      <thead><tr>
+        <th>#</th>
+        <th>Medicamento / Principio activo</th>
+        <th>Forma farm.</th>
+        <th>Dosis</th>
+        <th class="c">🌅<br><span style="font-size:.62rem">Mañana</span></th>
+        <th class="c">☀️<br><span style="font-size:.62rem">Mediodía</span></th>
+        <th class="c">🌇<br><span style="font-size:.62rem">Tarde</span></th>
+        <th class="c">🌙<br><span style="font-size:.62rem">Noche</span></th>
+        <th>Instrucciones</th>
+      </tr></thead>
+      <tbody>${rows||'<tr><td colspan="9" style="text-align:center;color:#aaa;padding:1.5rem">Sin medicamentos</td></tr>'}</tbody>
+    </table>
+    ${val('pac-obs')?`<div class="pdf-obs"><label>Observaciones</label><span>${val('pac-obs')}</span></div>`:''}
+    <div class="pdf-footer">
+      <div class="pdf-footer-b"><label>Firma del farmacéutico/a</label><div class="sig-line"></div>${val('f-farm')?`<div style="font-size:.78rem;color:#666">${val('f-farm')}</div>`:''}</div>
+      <div class="pdf-footer-b"><label>Conformidad del paciente</label><div class="sig-line"></div>${val('pac-nombre')?`<div style="font-size:.78rem;color:#666">${val('pac-nombre')}</div>`:''}</div>
+    </div>
+    <div style="margin-top:1.5rem;font-size:.65rem;color:#aaa;border-top:1px solid #eee;padding-top:.8rem;">
+      Información de CIMA — Centro de Información online de Medicamentos de la AEMPS (cima.aemps.es). No sustituye la consulta médica ni farmacéutica. Generado el ${today}.
+    </div>
+  `;
+  document.getElementById('preview-overlay').style.display = 'block';
+}
+
+async function downloadPDF() {
+  toast('Generando PDF…');
+  const {jsPDF} = window.jspdf;
+  const el = document.getElementById('pdf-content');
+  try {
+    const canvas = await html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false});
+    const pdf = new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+    const pW=pdf.internal.pageSize.getWidth(), pH=pdf.internal.pageSize.getHeight();
+    const m=10, avW=pW-m*2, ratio=avW/canvas.width;
+    const totalH=canvas.height*ratio, pageH=pH-m*2;
+    const pages=Math.ceil(totalH/pageH);
+    for(let p=0;p<pages;p++){
+      if(p>0)pdf.addPage();
+      const srcY=(p*pageH)/ratio, srcH=Math.min(pageH/ratio,canvas.height-srcY);
+      const sc=document.createElement('canvas');
+      sc.width=canvas.width; sc.height=srcH;
+      sc.getContext('2d').drawImage(canvas,0,srcY,canvas.width,srcH,0,0,canvas.width,srcH);
+      pdf.addImage(sc.toDataURL('image/jpeg',.95),'JPEG',m,m,avW,srcH*ratio);
+    }
+    const name=(val('pac-nombre')||'paciente').replace(/\s+/g,'_');
+    pdf.save(`pastillero_${name}_${new Date().toISOString().slice(0,10)}.pdf`);
+    toast('✓ PDF descargado','success');
+  } catch(e){ console.error(e); toast('Error al generar PDF','error'); }
+}
+
+function resetAll() {
+  if(meds.length&&!confirm('¿Limpiar todo?'))return;
+  meds=[]; idctr=0;
+  ['pac-nombre','pac-fnac','pac-medico','pac-finicio','pac-id','pac-obs',
+   'f-nombre','f-farm','f-dir','f-tel','f-email'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('pac-dur').value='';
+  renderMeds(); toast('Hoja limpiada');
+}
+
+document.getElementById('preview-overlay').addEventListener('click',function(e){if(e.target===this)this.style.display='none';});
+
+renderMeds();
+checkCima();
+</script>
 </body>
 </html>
